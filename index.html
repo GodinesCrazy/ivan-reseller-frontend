@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IVAN_Reseller - Dashboard Principal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">
+// ========== JWT AUTHENTICATION ==========
+function getAuthToken() {
+    return localStorage.getItem('auth_token');
+}
+
+function getAuthHeaders() {
+    const token = getAuthToken();
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+function handleUnauthorized(response) {
+    if (response.status === 401) {
+        console.warn('[AUTH] Token expirado o inválido. Redirigiendo a login...');
+        localStorage.removeItem('auth_token');
+        window.location.href = 'login.html';
+        return true;
+    }
+    return false;
+}
+
+// Verificar autenticación al cargar la página
+window.addEventListener('DOMContentLoaded', function() {
+    const token = getAuthToken();
+    if (!token) {
+        console.warn('[AUTH] No hay token. Redirigiendo a login...');
+        window.location.href = 'login.html';
+    }
+});
+// ========================================
+
+
+</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main_style.css">
+    <style> /* Estilos específicos para esta página */
+        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .status-item { text-align: center; padding: 20px; border-radius: 8px; background: #2c2f36; border: 1px solid #3a3d42; }
+        .status-item .value { font-size: 2rem; font-weight: bold; }
+        .status-item .label { font-size: 1rem; color: #b0b0b0; }
+        .status-item.online .value { color: #28a745; }
+        .status-item.warning .value { color: #ffc107; }
+        .status-item.offline .value { color: #dc3545; }
+        /* --- NUEVOS ESTILOS PARA EL PANEL DE FUNCIONALIDADES --- */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .feature-item { display: flex; align-items: center; gap: 15px; padding: 20px; border-radius: 10px; background: #25282e; border-left: 5px solid #6c757d; transition: all 0.3s; }
+        .feature-item.status-ok { border-left-color: #28a745; }
+        .feature-item.status-warning { border-left-color: #ffc107; }
+        .feature-item.status-fail { border-left-color: #dc3545; }
+        .feature-icon { font-size: 2.5rem; }
+        .feature-title { font-size: 1.2rem; font-weight: bold; } .feature-status { font-size: 0.9rem; text-transform: uppercase; font-weight: bold; } .feature-message { font-size: 0.9rem; color: #b0b0b0; margin-top: 5px; }
+        .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .action-icon { font-size: 3.5rem; margin-bottom: 15px; }
+        .log-container { background: #1a1c20; border: 1px solid #3a3d42; padding: 15px; border-radius: 8px; height: 250px; overflow-y: auto; font-family: monospace; font-size: 1rem; }
+        .log-entry { padding: 4px 0; border-bottom: 1px solid #2c2f36; }
+        .log-info { color: #00aeff; }
+        .log-success { color: #28a745; }
+        .log-error { color: #dc3545; }
+    
+        /* Estilos para el menú de usuario */
+        .user-dropdown-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .user-dropdown-trigger:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-dropdown-trigger i {
+            font-size: 20px;
+        }
+        
+        .dropdown-menu-right {
+            right: 0;
+            left: auto;
+        }
+        
+        .dropdown-divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 8px 0;
+        }
+        
+        .dropdown-item-logout {
+            color: #e74c3c !important;
+            font-weight: 600;
+        }
+        
+        .dropdown-item-logout:hover {
+            background: #fee !important;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <img src="/logo.png" alt="IVAN_Reseller Logo">
+                <span>IVAN_Reseller</span>
+            </a>
+            <div class="nav-menu">
+                <a href="/home" class="nav-item active-nav">🏠 Principal</a>
+                <div class="nav-item dropdown">
+                    <span class="dropdown-trigger">📊 Dashboards</span>
+                    <div class="dropdown-menu">
+                        <a href="/dashboard_products.html">📦 Productos & Búsquedas</a>
+                        <a href="/dashboard_intelligent_publisher.html">🚀 Publicador Inteligente</a>
+                        <a href="/dashboard_finance.html">💰 Finanzas</a>
+                        <a href="/dashboard_autopilot.html">✈️ Piloto Automático</a>
+                        <a href="/dashboard_flexible_dropshipping.html">🚚 Fulfillment Manual</a>
+                        <a href="/dashboard_user_multiuser.html">👥 Mi Dashboard</a>
+                        <a href="/dashboard_admin_multiuser.html">⚙️ Centro de Mando (Admin)</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <span class="dropdown-trigger">⚙️ Configuración</span>
+                    <div class="dropdown-menu">
+                        <a href="/dashboard_credentials_complete.html">🔑 Configurar APIs</a>
+                        <a href="/dashboard_regional_config.html">🌍 Configuración Regional</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <span class="dropdown-trigger">📚 Ayuda</span>
+                    <div class="dropdown-menu">
+                        <a href="/GUIA_INICIO_RAPIDO.html">🚀 Guía de Inicio Rápido</a>
+                        <a href="/MANUAL_USUARIO_FLEXIBLE_GLOBAL_2025.html">📖 Manual Completo</a>
+                        <a href="/GUIA_ACCESO_EXTRANJERO_2025.html">🌎 Acceso Remoto</a>
+                    </div>
+                </div>
+            
+            <div class="user-info">
+                <div class="nav-item dropdown">
+                    <span class="dropdown-trigger user-dropdown-trigger">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userDisplay">Cargando...</span>
+                    </span>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a href="/dashboard_user_multiuser.html">👤 Mi Perfil</a>
+                        <a href="/dashboard_user_balance.html">💵 Mi Balance</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" onclick="logout(); return false;" class="dropdown-item-logout">🚪 Cerrar Sesión</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Bienvenido a IVAN_Reseller v3.0</h1>
+            <p>Tu sistema de dropshipping automatizado con IA - Plataforma Profesional de E-commerce</p>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Operación Automática</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">AI</span>
+                    <span class="stat-label">Inteligencia Artificial</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">Global</span>
+                    <span class="stat-label">Acceso Mundial</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">Multi</span>
+                    <span class="stat-label">Marketplaces</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Estado del Sistema en Tiempo Real</h2>
+            <div class="status-grid" style="margin-top: 20px;">
+                <div class="status-item" id="serverStatus">
+                    <div class="value">--</div>
+                    <div class="label">🌐 Modo del Sistema</div>
+                </div>
+                <div class="status-item" id="autopilotStatus">
+                    <div class="value">--</div>
+                    <div class="label">🤖 Piloto Automático</div>
+                </div>
+                <div class="status-item" id="productsStatus">
+                    <div class="value">0</div>
+                    <div class="label">📦 Productos Publicados</div>
+                </div>
+                <div class="status-item" id="profitStatus">
+                    <div class="value">$0.00</div>
+                    <div class="label">💰 Ganancia Neta (Mes)</div>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 20px; width: 100%;" onclick="checkSystemStatus()">🔄 Actualizar Estado</button>
+        </div>
+
+        <!-- NUEVO: Panel de Estado de Funcionalidades -->
+        <div class="card">
+            <h2>✅ Estado de Funcionalidades</h2>
+            <p>Visualiza qué partes del ciclo de dropshipping están operativas según tu configuración en el Centro de Mando.</p>
+            <div class="features-grid" id="featuresStatusGrid" style="margin-top: 20px;">
+                <!-- El contenido se generará con JavaScript -->
+            </div>
+        </div>
+
+        <!-- Información del Sistema -->
+        <div class="card">
+            <h2>🎯 Características Principales del Sistema</h2>
+            <div class="features-overview">
+                <div class="feature-overview-item">
+                    <div class="feature-icon">🤖</div>
+                    <div class="feature-content">
+                        <h4>Inteligencia Artificial</h4>
+                        <p>Análisis automático de productos, precios y tendencias del mercado usando IA avanzada.</p>
+                    </div>
+                </div>
+                <div class="feature-overview-item">
+                    <div class="feature-icon">🌍</div>
+                    <div class="feature-content">
+                        <h4>Acceso Global</h4>
+                        <p>Opera desde cualquier ubicación mundial con configuración flexible para diferentes regiones.</p>
+                    </div>
+                </div>
+                <div class="feature-overview-item">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-content">
+                        <h4>Automatización Completa</h4>
+                        <p>Sistema de piloto automático que gestiona todo el ciclo de dropshipping sin intervención manual.</p>
+                    </div>
+                </div>
+                <div class="feature-overview-item">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-content">
+                        <h4>Análisis Avanzado</h4>
+                        <p>Métricas en tiempo real, análisis de rentabilidad y seguimiento de rendimiento.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <div class="card" style="text-align: center;">
+                <div class="action-icon">🚀</div>
+                <h3>Publicador Inteligente</h3>
+                <p>Busca, analiza y publica nuevos productos automáticamente.</p>
+                <a href="/dashboard_intelligent_publisher.html" class="btn btn-primary">Ir al Publicador</a>
+            </div>
+            <div class="card" style="text-align: center;">
+                <div class="action-icon">✈️</div>
+                <h3>Piloto Automático</h3>
+                <p>Gestiona el estado del piloto automático y monitorea operaciones.</p>
+                <a href="/dashboard_autopilot.html" class="btn btn-primary">Gestionar Autopilot</a>
+            </div>
+            <div class="card" style="text-align: center;">
+                <div class="action-icon">💰</div>
+                <h3>Centro Financiero</h3>
+                <p>Revisa tus ganancias, comisiones y métricas financieras detalladas.</p>
+                <a href="/dashboard_finance.html" class="btn btn-primary">Ver Finanzas</a>
+            </div>
+            <div class="card" style="text-align: center;">
+                <div class="action-icon">⚙️</div>
+                <h3>Centro de Mando</h3>
+                <p>Configura APIs, credenciales y parámetros del sistema.</p>
+                <a href="/dashboard_admin_multiuser.html" class="btn btn-primary">Configurar Sistema</a>
+            </div>
+        </div>
+
+        <!-- Información del Sistema (DINÁMICA) -->
+        <div class="card">
+            <h2>🔧 Información del Sistema</h2>
+            <div class="system-info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h4>🌐 Servicios Activos</h4>
+                        <ul id="servicesStatusList">
+                            <li style="color: #888;">⏳ Cargando servicios...</li>
+                        </ul>
+                    </div>
+                    <div class="info-item">
+                        <h4>📋 Funcionalidades Disponibles</h4>
+                        <ul id="functionalitiesStatusList">
+                            <li style="color: #888;">⏳ Cargando funcionalidades...</li>
+                        </ul>
+                    </div>
+                    <div class="info-item">
+                        <h4>🎯 Marketplaces Soportados</h4>
+                        <ul id="marketplacesStatusList">
+                            <li style="color: #888;">⏳ Cargando marketplaces...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 15px; width: 100%;" onclick="loadSystemInfo()">🔄 Actualizar Información</button>
+        </div>
+
+        <div class="card">
+            <h2>📜 Actividad Reciente del Sistema</h2>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry log-info">[--:--:--] Sistema iniciado. Esperando actividad...</div>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 15px;" onclick="fetchLogs()">Actualizar Logs</button>
+        </div>
+    </div>
+
+    <script>
+        // =======================================
+        //      CONFIGURACIÓN DE API
+        // =======================================
+        const API_BASE_URL = 'https://ivan-reseller-backend.onrender.com'; // URL de tu backend desplegado
+        // =======================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSystemStatus();
+            fetchLogs();
+            checkFeaturesStatus(); // Cargar estado de funcionalidades al inicio
+            loadSystemInfo(); // Cargar información del sistema
+            setInterval(checkSystemStatus, 30000); // Actualizar cada 30 segundos
+            setInterval(fetchLogs, 60000); // Actualizar logs cada minuto
+            setInterval(loadSystemInfo, 60000); // Actualizar info del sistema cada minuto
+        });
+
+        async function apiFetch(endpoint, options = {}) {
+            try {
+                // Asegurarse de que las cabeceras existen
+                if (!options.headers) {
+                    options.headers = {};
+                }
+
+                // Añadir token de autenticación si no está presente
+                const token = localStorage.getItem('auth_token');
+                if (token && !options.headers['Authorization']) {
+                    options.headers['Authorization'] = `Bearer ${token}`;
+                }
+                
+                // Añadir Content-Type si no está presente para métodos que lo necesiten
+                if (!options.headers['Content-Type'] && (options.method === 'POST' || options.method === 'PUT')) {
+                    options.headers['Content-Type'] = 'application/json';
+                }
+
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+                
+                if (response.status === 401) {
+                    // Token inválido o expirado, redirigir a login
+                    localStorage.removeItem('auth_token');
+                    window.location.href = '/login.html'; // Asegurarse de que la redirección sea correcta
+                    return null;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error(`Error fetching ${API_BASE_URL}${endpoint}:`, error);
+                return null;
+            }
+        }
+
+        async function checkSystemStatus() {
+            const serverStatus = document.getElementById('serverStatus');
+            const autopilotStatus = document.getElementById('autopilotStatus');
+            const productsStatus = document.getElementById('productsStatus');
+            const profitStatus = document.getElementById('profitStatus');
+
+            // ✅ CORREGIDO: Leer modo de operación desde el endpoint correcto
+            const operationModeData = await apiFetch('/api/system/operation-mode');
+            if (operationModeData && operationModeData.success) {
+                const systemMode = operationModeData.current_mode || 'sandbox';
+                // ✅ CORREGIDO: Producción = Verde (online), Sandbox = Amarillo (warning)
+                serverStatus.className = `status-item ${systemMode === 'production' ? 'online' : 'warning'}`;
+                serverStatus.querySelector('.value').textContent = systemMode.toUpperCase();
+            } else {
+                serverStatus.className = 'status-item offline';
+                serverStatus.querySelector('.value').textContent = 'OFFLINE';
+            }
+
+            // Autopilot Status
+            const autopilotData = await apiFetch('/api/autopilot/status');
+            if (autopilotData) {
+                autopilotStatus.className = `status-item ${autopilotData.running ? 'online' : 'warning'}`;
+                autopilotStatus.querySelector('.value').textContent = autopilotData.running ? 'Activo' : 'Inactivo';
+            }
+
+            // Products Status
+            const productsData = await apiFetch('/api/products/count');
+            if (productsData && productsData.success) {
+                const totalProducts = productsData.count.approved || 0;
+                productsStatus.className = `status-item ${totalProducts > 0 ? 'online' : 'warning'}`;
+                productsStatus.querySelector('.value').textContent = totalProducts;
+            }
+
+            // Profit Status
+            const financeData = await apiFetch('/api/finance/summary');
+            if (financeData) {
+                const profit = financeData.total_profit || 0;
+                profitStatus.className = `status-item ${profit >= 0 ? 'online' : 'offline'}`;
+                profitStatus.querySelector('.value').textContent = `$${profit.toFixed(2)}`;
+            }
+        }
+
+        // --- NUEVA FUNCIÓN PARA CARGAR EL ESTADO DE LAS FUNCIONALIDADES ---
+        async function checkFeaturesStatus() {
+            const grid = document.getElementById('featuresStatusGrid');
+            grid.innerHTML = '<p>Cargando estado de funcionalidades...</p>';
+            const data = await apiFetch('/api/system/features');
+
+            if (data && data.success) {
+                grid.innerHTML = ''; // Limpiar contenido anterior
+                const features = data.features;
+
+                const featureMap = {
+                    'search_and_analyze': { icon: '🔍', title: 'Búsqueda y Análisis (Sistema Nativo)' },
+                    'publish_to_marketplaces': { icon: '🚀', title: 'Publicación en Tiendas' },
+                    'automatic_fulfillment': { icon: '🚚', title: 'Fulfillment Automático' }
+                };
+
+                for (const [key, feature] of Object.entries(features)) {
+                    const details = featureMap[key] || { icon: '❓', title: 'Funcionalidad Desconocida' };
+                    let statusClass = 'status-fail'; // Bloqueada
+
+                    if (feature.status === 'Operativa') {
+                        statusClass = 'status-ok';
+                    } else if (feature.status === 'Parcial') {
+                        statusClass = 'status-warning';
+                    }
+
+                    const featureHtml = `
+                        <div class="feature-item ${statusClass}">
+                            <div class="feature-icon">${details.icon}</div>
+                            <div class="feature-details">
+                                <div class="feature-title">${details.title}</div>
+                                <div class="feature-status">${feature.status}</div>
+                                <div class="feature-message">${feature.message}</div>
+                            </div>
+                        </div>
+                    `;
+                    grid.innerHTML += featureHtml;
+                }
+            } else {
+                grid.innerHTML = '<p style="color: #dc3545;">No se pudo cargar el estado de las funcionalidades. Revisa la conexión con el servidor.</p>';
+            }
+        }
+
+        // --- FUNCIÓN ACTUALIZADA PARA MOSTRAR LOGS REALES ---
+        async function fetchLogs() {
+            const logContainer = document.getElementById('logContainer');
+            const data = await apiFetch('/api/logs');
+            if (data && data.success && data.logs) {
+                if (data.logs.length > 0) {
+                    logContainer.innerHTML = data.logs.reverse().map(log => {
+                        // Extraer solo el mensaje, ya que el formatter del servidor ya incluye todo
+                        const messageOnly = log.message.split(' - ').slice(2).join(' - ');
+                        return `<div class="log-entry log-${log.level}">[${log.timestamp}] ${messageOnly}</div>`;
+                    }).join('');
+                } else {
+                    logContainer.innerHTML = '<div class="log-entry log-info">[--:--:--] Sistema iniciado. Esperando actividad...</div>';
+                }
+            }
+        }
+        
+        // --- NUEVA FUNCIÓN: CARGAR INFORMACIÓN DETALLADA DEL SISTEMA ---
+        async function loadSystemInfo() {
+            const servicesList = document.getElementById('servicesStatusList');
+            const functionalitiesList = document.getElementById('functionalitiesStatusList');
+            const marketplacesList = document.getElementById('marketplacesStatusList');
+            
+            const data = await apiFetch('/api/system/detailed-info');
+            
+            if (data && data.success) {
+                // 1. SERVICIOS ACTIVOS
+                servicesList.innerHTML = '';
+                for (const [key, service] of Object.entries(data.services)) {
+                    const statusIcon = service.status ? '✅' : '❌';
+                    const statusColor = service.status ? '#28a745' : '#dc3545';
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span style="color: ${statusColor};">${statusIcon}</span> ${service.name}`;
+                    servicesList.appendChild(li);
+                }
+                
+                // 2. FUNCIONALIDADES DISPONIBLES
+                functionalitiesList.innerHTML = '';
+                for (const [key, func] of Object.entries(data.functionalities)) {
+                    const statusIcon = func.status ? '✅' : '❌';
+                    const statusColor = func.status ? '#28a745' : '#dc3545';
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span style="color: ${statusColor};">${statusIcon}</span> ${func.name}`;
+                    functionalitiesList.appendChild(li);
+                }
+                
+                // 3. MARKETPLACES SOPORTADOS
+                marketplacesList.innerHTML = '';
+                for (const [key, marketplace] of Object.entries(data.marketplaces)) {
+                    let statusIcon = '❌';
+                    let statusColor = '#dc3545';
+                    
+                    if (marketplace.status === 'Completo') {
+                        statusIcon = '✅';
+                        statusColor = '#28a745';
+                    } else if (marketplace.status === 'Integrado') {
+                        statusIcon = '✅';
+                        statusColor = '#28a745';
+                    } else if (marketplace.status === 'Parcial' || marketplace.status === 'Configurable') {
+                        statusIcon = '⚠️';
+                        statusColor = '#ffc107';
+                    }
+                    
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span style="color: ${statusColor};">${statusIcon}</span> ${marketplace.name} (${marketplace.status})`;
+                    marketplacesList.appendChild(li);
+                }
+                
+                console.log('✅ Información del sistema cargada:', data.summary);
+            } else {
+                // Error al cargar
+                servicesList.innerHTML = '<li style="color: #dc3545;">❌ Error al cargar servicios</li>';
+                functionalitiesList.innerHTML = '<li style="color: #dc3545;">❌ Error al cargar funcionalidades</li>';
+                marketplacesList.innerHTML = '<li style="color: #dc3545;">❌ Error al cargar marketplaces</li>';
+            }
+        }
+        
+        // Manejo de dropdowns del menú
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdowns = document.querySelectorAll('.nav-item.dropdown');
+            
+            dropdowns.forEach(dropdown => {
+                const trigger = dropdown.querySelector('.dropdown-trigger');
+                const menu = dropdown.querySelector('.dropdown-menu');
+                
+                if (trigger && menu) {
+                    // Mostrar dropdown al hacer hover
+                    dropdown.addEventListener('mouseenter', function() {
+                        menu.style.display = 'block';
+                        menu.style.animation = 'fadeInDown 0.3s ease';
+                    });
+                    
+                    // Ocultar dropdown al salir del área
+                    dropdown.addEventListener('mouseleave', function() {
+                        menu.style.display = 'none';
+                    });
+                    
+                    // También permitir click para móviles
+                    trigger.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const isVisible = menu.style.display === 'block';
+                        menu.style.display = isVisible ? 'none' : 'block';
+                        if (!isVisible) {
+                            menu.style.animation = 'fadeInDown 0.3s ease';
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+    
+    <!-- Gestor de Modo de Operación -->
+    <script src="/js/operation_mode_manager.js"></script>
+    <script src="/js/automation_indicator.js"></script>
+</body>
+</html>

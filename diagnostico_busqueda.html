@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico de Búsqueda - IVAN_Reseller</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1c20;
+            color: #e0e0e0;
+            padding: 20px;
+            margin: 0;
+        }
+        .log-container {
+            background: #25282e;
+            border: 1px solid #3a3d42;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #2c2f36;
+        }
+        .log-success { color: #28a745; }
+        .log-error { color: #dc3545; }
+        .log-warning { color: #ffc107; }
+        .log-info { color: #00aeff; }
+        button {
+            background: #00aeff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover { background: #0088cc; }
+        h2 { color: #00aeff; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Diagnóstico de Sistema de Búsqueda</h1>
+    <div>
+        <button onclick="runFullDiagnostic()">▶️ Ejecutar Diagnóstico Completo</button>
+        <button onclick="testSearchEndpoint()">🔬 Probar Búsqueda</button>
+        <button onclick="clearLogs()">🗑️ Limpiar Logs</button>
+    </div>
+    
+    <h2>📊 Resultados del Diagnóstico</h2>
+    <div class="log-container" id="logContainer"></div>
+
+    <script>
+        function log(message, type = 'info') {
+            const container = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+            console.log(message);
+        }
+
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = '';
+        }
+
+        // Funciones de autenticación
+        function getAuthToken() {
+            return localStorage.getItem('auth_token');
+        }
+
+        function getAuthHeaders() {
+            const token = getAuthToken();
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+        }
+
+        async function runFullDiagnostic() {
+            clearLogs();
+            log('='.repeat(60), 'info');
+            log('DIAGNÓSTICO COMPLETO DEL SISTEMA DE BÚSQUEDA', 'info');
+            log('='.repeat(60), 'info');
+            
+            // 1. Verificar token JWT
+            log('\n[PASO 1] Verificando autenticación JWT...', 'info');
+            const token = getAuthToken();
+            if (token) {
+                log(`✅ Token JWT encontrado: ${token.substring(0, 30)}...`, 'success');
+            } else {
+                log('❌ No hay token JWT. Redirigiendo a login...', 'error');
+                setTimeout(() => window.location.href = '/login', 2000);
+                return;
+            }
+
+            // 2. Verificar conectividad básica
+            log('\n[PASO 2] Verificando conectividad con servidor...', 'info');
+            try {
+                const healthResponse = await fetch('/api/health');
+                if (healthResponse.ok) {
+                    const healthData = await healthResponse.json();
+                    log(`✅ Servidor respondiendo - Status: ${healthData.status}`, 'success');
+                    log(`   Modo: ${healthData.system_mode}`, 'info');
+                } else {
+                    log(`❌ Servidor responde con error: ${healthResponse.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ No se puede conectar al servidor: ${error.message}`, 'error');
+                return;
+            }
+
+            // 3. Verificar endpoint de autenticación
+            log('\n[PASO 3] Verificando autenticación con endpoint protegido...', 'info');
+            try {
+                const authTestResponse = await fetch('/api/products/count', { 
+                    headers: getAuthHeaders() 
+                });
+                
+                if (authTestResponse.status === 401) {
+                    log('❌ Token inválido o expirado', 'error');
+                    return;
+                } else if (authTestResponse.ok) {
+                    log('✅ Autenticación funcionando correctamente', 'success');
+                } else {
+                    log(`⚠️  Respuesta inesperada: ${authTestResponse.status}`, 'warning');
+                }
+            } catch (error) {
+                log(`❌ Error verificando autenticación: ${error.message}`, 'error');
+            }
+
+            // 4. Verificar módulos del sistema
+            log('\n[PASO 4] Verificando módulos del sistema...', 'info');
+            try {
+                const infoResponse = await fetch('/api/system/detailed-info');
+                if (infoResponse.ok) {
+                    const infoData = await infoResponse.json();
+                    if (infoData.success) {
+                        log('✅ Sistema de información funcionando', 'success');
+                        
+                        // Verificar AliExpress Scraper
+                        const services = infoData.services || {};
+                        if (services.aliexpress_scraper) {
+                            log(`   AliExpress Scraper: ${services.aliexpress_scraper.status ? '✅ ACTIVO' : '❌ INACTIVO'}`, 
+                                services.aliexpress_scraper.status ? 'success' : 'error');
+                        } else {
+                            log('   ⚠️  AliExpress Scraper no reportado', 'warning');
+                        }
+                    }
+                }
+            } catch (error) {
+                log(`⚠️  No se pudo verificar módulos: ${error.message}`, 'warning');
+            }
+
+            // 5. Probar búsqueda real
+            log('\n[PASO 5] Iniciando prueba de búsqueda real...', 'info');
+            await testSearchEndpoint();
+        }
+
+        async function testSearchEndpoint() {
+            log('\n🔍 PRUEBA DE BÚSQUEDA', 'info');
+            log('Query: "auriculares bluetooth"', 'info');
+            log('Max items: 3', 'info');
+            
+            const searchUrl = '/api/opportunities?query=auriculares+bluetooth&max_items=3';
+            log(`\n📡 Enviando request a: ${searchUrl}`, 'info');
+            
+            const startTime = Date.now();
+            
+            try {
+                const response = await fetch(searchUrl, { 
+                    headers: getAuthHeaders() 
+                });
+                
+                const endTime = Date.now();
+                const duration = ((endTime - startTime) / 1000).toFixed(2);
+                
+                log(`\n📊 RESPUESTA RECIBIDA (${duration}s)`, 'info');
+                log(`   Status: ${response.status} ${response.statusText}`, 
+                    response.ok ? 'success' : 'error');
+                log(`   Content-Type: ${response.headers.get('Content-Type')}`, 'info');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`\n✅ BÚSQUEDA EXITOSA`, 'success');
+                    log(`   Productos encontrados: ${data.count}`, 'success');
+                    log(`   Data source: ${data.data_source}`, 'info');
+                    
+                    if (data.items && data.items.length > 0) {
+                        log(`\n📦 PRIMER PRODUCTO:`, 'info');
+                        const product = data.items[0];
+                        log(`   Título: ${product.title || 'N/A'}`, 'info');
+                        log(`   Precio: $${product.price || 0}`, 'info');
+                        log(`   Margen: ${product.profit_margin || 0}%`, 'info');
+                    } else {
+                        log(`   ⚠️  No se encontraron productos`, 'warning');
+                    }
+                } else if (response.status === 408) {
+                    log(`❌ TIMEOUT - La búsqueda tardó más de 45 segundos`, 'error');
+                    log(`   Recomendación: Reduce el número de productos o usa palabras más específicas`, 'warning');
+                } else if (response.status === 503) {
+                    log(`❌ SERVICIO NO DISPONIBLE`, 'error');
+                    log(`   El sistema de oportunidades no está configurado`, 'error');
+                } else {
+                    const errorData = await response.json();
+                    log(`❌ ERROR EN BÚSQUEDA`, 'error');
+                    log(`   Mensaje: ${errorData.message || errorData.error}`, 'error');
+                    if (errorData.details) {
+                        log(`   Detalles: ${errorData.details}`, 'error');
+                    }
+                }
+                
+            } catch (error) {
+                log(`❌ EXCEPCIÓN DURANTE LA BÚSQUEDA`, 'error');
+                log(`   Error: ${error.message}`, 'error');
+                log(`   Stack: ${error.stack}`, 'error');
+            }
+            
+            log('\n' + '='.repeat(60), 'info');
+            log('DIAGNÓSTICO COMPLETADO', 'info');
+            log('='.repeat(60), 'info');
+        }
+    </script>
+</body>
+</html>
+

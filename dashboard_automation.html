@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración de Automatización - IVAN Reseller</title>
+    <link rel="stylesheet" href="/css/main_style.css">
+    <link rel="stylesheet" href="/css/unified_styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos específicos para automatización */
+        .automation-summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 30px;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .automation-percentage-display {
+            font-size: 72px;
+            font-weight: 700;
+            margin: 20px 0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .automation-level-text {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .automation-description {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .stages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stage-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid #3498db;
+        }
+
+        .stage-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .stage-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stage-weight {
+            background: #e8f4f8;
+            color: #3498db;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stage-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .stage-agent {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-bottom: 20px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mode-button {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .mode-button:hover {
+            border-color: #bdc3c7;
+            transform: scale(1.02);
+        }
+
+        .mode-button.active {
+            font-weight: 600;
+            transform: scale(1.05);
+        }
+
+        .mode-button.manual.active {
+            background: #ffe5e5;
+            border-color: #e74c3c;
+            color: #c0392b;
+        }
+
+        .mode-button.guided.active {
+            background: #fff3cd;
+            border-color: #f39c12;
+            color: #d68910;
+        }
+
+        .mode-button.automatic.active {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #1e7e34;
+        }
+
+        .mode-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .mode-percentage {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .automation-impact {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #495057;
+        }
+
+        .save-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(67, 233, 123, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .save-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 233, 123, 0.6);
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid #2196F3;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-banner h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .info-banner ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .info-banner li {
+            margin: 8px 0;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .stages-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .automation-percentage-display {
+                font-size: 48px;
+            }
+
+            .save-button {
+                bottom: 15px;
+                right: 15px;
+                padding: 12px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar estándar del modelo -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <img src="/logo.png" alt="IVAN_Reseller Logo">
+                <span>IVAN_Reseller</span>
+            </a>
+            <div class="nav-menu">
+                <a href="/home" class="nav-item">🏠 Principal</a>
+                <div class="nav-item dropdown">
+                    <span class="dropdown-trigger">📊 Dashboards</span>
+                    <div class="dropdown-menu">
+                        <a href="/dashboard_products.html">📦 Productos & Búsquedas</a>
+                        <a href="/dashboard_intelligent_publisher.html">🚀 Publicador Inteligente</a>
+                        <a href="/dashboard_finance.html">💰 Finanzas</a>
+                        <a href="/dashboard_autopilot.html">✈️ Piloto Automático</a>
+                        <a href="/dashboard_flexible_dropshipping.html">🚚 Fulfillment Manual</a>
+                        <a href="/dashboard_product_lifecycle.html">♻️ Ciclo de Vida</a>
+                        <a href="/dashboard_user_balance.html">💵 Mi Balance</a>
+                        <a href="/dashboard_user_multiuser.html">👥 Mi Dashboard</a>
+                        <a href="/dashboard_admin_multiuser.html">⚙️ Centro de Mando (Admin)</a>
+                        <a href="/dashboard_admin_payouts.html">💸 Pagos Pendientes (Admin)</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <span class="dropdown-trigger">⚙️ Configuración</span>
+                    <div class="dropdown-menu">
+                        <a href="/dashboard_credentials_complete.html">🔑 Configurar APIs</a>
+                        <a href="/dashboard_regional_config.html">🌍 Configuración Regional</a>
+                        <a href="/dashboard_automation.html" class="active">🤖 Automatización</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <span class="dropdown-trigger">📚 Ayuda</span>
+                    <div class="dropdown-menu">
+                        <a href="/GUIA_INICIO_RAPIDO.html">🚀 Guía de Inicio Rápido</a>
+                        <a href="/MANUAL_USUARIO_FLEXIBLE_GLOBAL_2025.html">📖 Manual Completo</a>
+                        <a href="/GUIA_ACCESO_EXTRANJERO_2025.html">🌎 Acceso Remoto</a>
+                    </div>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="nav-item dropdown">
+                    <span class="dropdown-trigger user-dropdown-trigger">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userDisplay">Cargando...</span>
+                    </span>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a href="/dashboard_user_multiuser.html">👤 Mi Perfil</a>
+                        <a href="/dashboard_user_balance.html">💵 Mi Balance</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" onclick="logout(); return false;" class="dropdown-item-logout">🚪 Cerrar Sesión</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🤖 Configuración de Automatización</h1>
+            <p>Configura el nivel de automatización para cada etapa del proceso de dropshipping</p>
+        </div>
+
+        <!-- Banner informativo -->
+        <div class="card">
+            <div class="info-banner">
+                <h3>🤖 ¿Qué es la Automatización por Etapas?</h3>
+                <p>El proceso de dropshipping se divide en 11 etapas. Cada una puede configurarse en 3 modos:</p>
+                <ul>
+                    <li><strong>Manual (0%):</strong> Tú haces todo manualmente, el sistema solo asiste</li>
+                    <li><strong>Guiado (50%):</strong> El sistema realiza acciones pero requiere tu aprobación</li>
+                    <li><strong>Automático (100%):</strong> El sistema ejecuta todas las acciones sin intervención</li>
+                </ul>
+                <p style="margin-top: 15px; font-weight: 600; color: #1976D2;">
+                    💰 Modo Producción + 100% Automatizado = El sistema genera dinero por sí solo
+                </p>
+            </div>
+        </div>
+
+        <!-- Resumen de Automatización -->
+        <div class="card">
+            <div class="automation-summary-card">
+                <div class="automation-level-text" id="automationLevelText">Cargando...</div>
+                <div class="automation-percentage-display" id="automationPercentageDisplay">--</div>
+                <div class="automation-description" id="automationDescription">
+                    Configurando tu nivel de automatización...
+                </div>
+            </div>
+        </div>
+
+        <!-- Etapas de Automatización -->
+        <div class="card">
+            <h2>📋 Configuración por Etapas</h2>
+            <p style="color: #666; margin-bottom: 20px;">
+                Selecciona el modo de operación para cada etapa del proceso. Los cambios se guardan automáticamente.
+            </p>
+            
+            <div class="stages-grid" id="stagesGrid">
+                <!-- Las etapas se cargarán dinámicamente aquí -->
+            </div>
+        </div>
+
+        <!-- Botón de Guardado (oculto, se muestra cuando hay cambios) -->
+        <button class="save-button" id="saveButton" style="display: none;" onclick="saveChanges()">
+            💾 Cambios Guardados
+        </button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/operation_mode_manager.js"></script>
+    <script src="/js/automation_indicator.js"></script>
+    <script>
+        let currentConfig = null;
+        let stagesDefinition = null;
+        let hasChanges = false;
+
+        // Cargar configuración al iniciar
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuth();
+            await loadConfiguration();
+        });
+
+        async function checkAuth() {
+            const token = localStorage.getItem('auth_token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            document.getElementById('userDisplay').textContent = user.username || 'Usuario';
+        }
+
+        async function loadConfiguration() {
+            try {
+                const token = localStorage.getItem('auth_token');
+
+                // Cargar definición de etapas
+                const stagesResponse = await fetch('/api/automation/stages', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!stagesResponse.ok) throw new Error('Error cargando etapas');
+                const stagesData = await stagesResponse.json();
+                stagesDefinition = stagesData;
+
+                // Cargar configuración del usuario
+                const configResponse = await fetch('/api/automation/config', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!configResponse.ok) throw new Error('Error cargando configuración');
+                const configData = await configResponse.json();
+                currentConfig = configData.config;
+
+                // Renderizar
+                renderSummary();
+                renderStages();
+
+            } catch (error) {
+                console.error('Error cargando configuración:', error);
+                alert('Error cargando configuración. Por favor, recarga la página.');
+            }
+        }
+
+        function renderSummary() {
+            const percentage = currentConfig.automation_percentage;
+            
+            document.getElementById('automationPercentageDisplay').textContent = `${percentage}%`;
+            
+            let levelText, description;
+            
+            if (percentage === 0) {
+                levelText = 'Totalmente Manual';
+                description = 'Todas las etapas requieren tu intervención manual';
+            } else if (percentage < 40) {
+                levelText = 'Principalmente Manual';
+                description = 'La mayoría de las etapas requieren tu intervención';
+            } else if (percentage < 70) {
+                levelText = 'Semi-Automatizado';
+                description = 'Balance entre automatización y control manual';
+            } else if (percentage < 100) {
+                levelText = 'Altamente Automatizado';
+                description = 'La mayoría de las etapas se ejecutan automáticamente';
+            } else {
+                levelText = '🎉 Totalmente Automatizado';
+                description = '¡El sistema trabaja por ti! Solo necesitas monitorear.';
+            }
+            
+            document.getElementById('automationLevelText').textContent = levelText;
+            document.getElementById('automationDescription').textContent = description;
+        }
+
+        function renderStages() {
+            const grid = document.getElementById('stagesGrid');
+            grid.innerHTML = '';
+
+            for (const [stageKey, stageData] of Object.entries(currentConfig.stages)) {
+                const card = createStageCard(stageKey, stageData);
+                grid.appendChild(card);
+            }
+        }
+
+        function createStageCard(stageKey, stageData) {
+            const card = document.createElement('div');
+            card.className = 'stage-card';
+            card.id = `stage-${stageKey}`;
+
+            const modesHTML = Object.entries(stagesDefinition.modes).map(([modeKey, modeInfo]) => {
+                const isActive = stageData.mode === modeKey;
+                return `
+                    <button class="mode-button ${modeKey} ${isActive ? 'active' : ''}"
+                            onclick="selectMode('${stageKey}', '${modeKey}')">
+                        <div class="mode-name">${modeInfo.name}</div>
+                        <div class="mode-percentage">${modeInfo.automation_percentage}%</div>
+                    </button>
+                `;
+            }).join('');
+
+            card.innerHTML = `
+                <div class="stage-header">
+                    <div>
+                        <div class="stage-title">${stageData.name}</div>
+                    </div>
+                    <div class="stage-weight">${stageData.weight}% del proceso</div>
+                </div>
+                <div class="stage-description">${stageData.description}</div>
+                <div class="stage-agent">🤖 Agente: ${stageData.agent}</div>
+                <div class="mode-selector">
+                    ${modesHTML}
+                </div>
+                <div class="automation-impact">
+                    Contribución a automatización: <strong>${(stageData.weight * stageData.automation_percentage / 100).toFixed(1)}%</strong>
+                </div>
+            `;
+
+            return card;
+        }
+
+        async function selectMode(stageKey, newMode) {
+            if (!currentConfig.stages[stageKey]) return;
+
+            // Actualizar UI inmediatamente
+            const card = document.getElementById(`stage-${stageKey}`);
+            const buttons = card.querySelectorAll('.mode-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            const selectedButton = card.querySelector(`.mode-button.${newMode}`);
+            if (selectedButton) {
+                selectedButton.classList.add('active');
+            }
+
+            // Marcar cambios pendientes y mostrar feedback
+            hasChanges = true;
+            const saveBtn = document.getElementById('saveButton');
+            saveBtn.style.display = 'block';
+            saveBtn.textContent = '💾 Guardando...';
+
+            // Actualizar configuración en backend
+            try {
+                const token = localStorage.getItem('auth_token');
+                const response = await fetch('/api/automation/update-stage', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        stage_key: stageKey,
+                        mode: newMode
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Actualizar configuración local
+                    currentConfig.stages[stageKey].mode = newMode;
+                    currentConfig.stages[stageKey].automation_percentage = stagesDefinition.modes[newMode].automation_percentage;
+                    currentConfig.automation_percentage = data.automation_percentage;
+                    currentConfig.manual_percentage = 100 - data.automation_percentage;
+                    
+                    // Actualizar resumen
+                    renderSummary();
+                    
+                    // Actualizar impacto de la etapa
+                    const impact = card.querySelector('.automation-impact strong');
+                    const weight = currentConfig.stages[stageKey].weight;
+                    const modePercentage = stagesDefinition.modes[newMode].automation_percentage;
+                    impact.textContent = `${(weight * modePercentage / 100).toFixed(1)}%`;
+                    
+                    // Actualizar indicador global
+                    if (window.automationIndicator) {
+                        window.automationIndicator.loadAutomationPercentage();
+                    }
+
+                    // Feedback visual de guardado
+                    saveBtn.textContent = '✅ Guardado Correctamente';
+                    setTimeout(() => {
+                        saveBtn.style.display = 'none';
+                        saveBtn.textContent = '💾 Cambios Guardados';
+                    }, 2000);
+                } else {
+                    throw new Error(data.message || 'Error guardando cambios');
+                }
+            } catch (error) {
+                console.error('Error actualizando modo:', error);
+                saveBtn.textContent = '❌ Error al Guardar';
+                saveBtn.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
+                
+                setTimeout(() => {
+                    saveBtn.style.display = 'none';
+                    saveBtn.style.background = 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)';
+                    saveBtn.textContent = '💾 Cambios Guardados';
+                }, 3000);
+                
+                alert('Error actualizando configuración. Intenta nuevamente.');
+            }
+        }
+
+        function saveChanges() {
+            // Esta función ya no es necesaria porque guardamos automáticamente
+            hasChanges = false;
+            document.getElementById('saveButton').style.display = 'none';
+        }
+
+        function logout() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+        
+        // ✅ NUEVO: Feedback visual mejorado
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('es-CL', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const dateStr = now.toLocaleDateString('es-CL');
+            const lastUpdatedEl = document.getElementById('lastUpdateTime');
+            if (lastUpdatedEl) {
+                lastUpdatedEl.textContent = `${dateStr} ${timeStr}`;
+            }
+        }
+        
+        // Actualizar tiempo al cargar
+        updateLastUpdateTime();
+        
+        // Actualizar tiempo cada vez que se guarda un cambio
+        const originalChangeStageMode = changeStageMode;
+        changeStageMode = function(stageKey, newMode) {
+            originalChangeStageMode(stageKey, newMode);
+            updateLastUpdateTime();
+        };
+    </script>
+    
+    <!-- Indicador de última actualización -->
+    <div class="last-updated" id="lastUpdatedContainer">
+        <i class="fas fa-clock"></i> Última actualización: <span id="lastUpdateTime">--</span>
+    </div>
+    
+    <style>
+        .last-updated {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-size: 0.85rem;
+            z-index: 9999;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .stage-mode-badge {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .stage-mode-badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .stage-mode-badge:active {
+            transform: scale(0.98);
+        }
+        
+        /* Animación de pulso para cambios guardados */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        /* Estilos para el menú de usuario */
+        .user-dropdown-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .user-dropdown-trigger:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-dropdown-trigger i {
+            font-size: 20px;
+        }
+        
+        .dropdown-menu-right {
+            right: 0;
+            left: auto;
+        }
+        
+        .dropdown-divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 8px 0;
+        }
+        
+        .dropdown-item-logout {
+            color: #e74c3c !important;
+            font-weight: 600;
+        }
+        
+        .dropdown-item-logout:hover {
+            background: #fee !important;
+        }
+    </style>
+</body>
+</html>
